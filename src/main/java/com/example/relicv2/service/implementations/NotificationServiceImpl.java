@@ -47,10 +47,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void sendAdminNotification(String message) {
         List<User> admins = userRepository.findByRole(Role.ADMIN);
-        if (admins.isEmpty()) {
-            throw new ResourceNotFoundException("No admins found");
-        }
-
         for (User admin : admins) {
             Notification notification = new Notification();
             notification.setMessage(message);

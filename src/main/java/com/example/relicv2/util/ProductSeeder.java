@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -63,9 +64,8 @@ public class ProductSeeder implements CommandLineRunner {
         vendor.setEmail("vendor@gmail.com");
         vendor.setUsername("vendor");
         vendor.setShopname("VendorStores");
-        vendor.setPassword(passwordEncoder.encode("@Password123"));
+        vendor.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
         vendor.setFirstname("Jane");
-        vendor.setPhonenumber("09046807203");
         vendor.setLastname("Doe");
         vendor.setRole(Role.SELLER);
         vendor.setVerified(true);
@@ -99,7 +99,7 @@ public class ProductSeeder implements CommandLineRunner {
             Product product = new Product();
             product.setName(faker.commerce().productName());
             product.setShortDescription(faker.lorem().sentence());
-            product.setDescription(faker.lorem().paragraph());
+            product.setDescription(faker.lorem().fixedString(200));
             product.setVendor(vendor);
             product.setMinimumBid(price);
             product.setCurrentBid(price);
