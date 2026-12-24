@@ -109,6 +109,7 @@ public class ProductController {
     }
 
     @GetMapping("/user")
+    @PreAuthorize("#userId == null or hasRole('ADMIN') or @access.isSelf(#userId)")
     public ResponseEntity<Page<UserProductDto>> getUserProducts(
             @RequestParam(defaultValue = "false") boolean pendingReviews,
             @RequestParam(defaultValue = "false") boolean activeProducts,

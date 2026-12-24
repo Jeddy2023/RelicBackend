@@ -276,12 +276,12 @@
             return shopDetails;
         }
         private void validateRole(String role) {
-            try {
-                Role.valueOf(role.toUpperCase());
-            } catch (IllegalArgumentException e) {
+            // Admins are made by other admins, never through sign-up.
+            if (!Role.BUYER.name().equalsIgnoreCase(role) && !Role.SELLER.name().equalsIgnoreCase(role)) {
                 throw new CustomException("Invalid role provided");
             }
         }
+
         private String generateUniqueUsername(String email) {
             String baseUsername = email.split("@")[0];
             String uniqueUsername = baseUsername;
