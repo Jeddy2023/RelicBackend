@@ -85,12 +85,16 @@ public class BiddingServiceImple implements BiddingService {
         }
     }
     private Product getProductById(Long productId) {
-        return productRepository.findById(productId)
+        return productRepository.findByIdForUpdate(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
     private void validateBid(Product product, Long bidAmount, User user) {
         if (product.isBiddingClosed()) {
             throw new CustomException("Bidding is closed for this product");
+        }
+
+        if (product.isBlocked()) {
+            throw new CustomException("This product is not available for bidding");
         }
 
         if (userOwnsProduct(user, product)) {
@@ -99,6 +103,11 @@ public class BiddingServiceImple implements BiddingService {
 
         if (bidAmount.compareTo(product.getMinimumBid()) < 0) {
             throw new CustomException("Bid amount must be greater than or equal to the minimum bid");
+        }
+
+        // A new product shows its minimum as the current bid, so the first bid may equal it.
+        if (!biddingRepository.existsByProductId(product.getId())) {
+            return;
         }
 
         Long currentBid = getCurrentBid(product);
@@ -227,18 +236,20 @@ public class BiddingServiceImple implements BiddingService {
 
     @Override
     public String declareWinner(Long productId) {
-        Optional<Product> productOptional = productRepository.findById(productId);
-        if (productOptional.isEmpty()) {
-            throw new ResourceNotFoundException("Product not found");
-        }
-
+        Product product = getProductById(productId);
         User user = userAuthenticationHelper.getLoggedInUser();
-        Product product = productOptional.get();
         if(product.getVendor() != user){
             throw new BiddingUnauthorizedException("You cannot declare winner for this bid because the product does not belong to you");
         }
 
+        if (product.getWinningBidder() != null) {
+            throw new CustomException("A winner has already been declared for this product");
+        }
+
         List<Bid> biddingList = biddingRepository.findBidsByProductIdOrderByBidAmountDesc(productId);
+        if (biddingList.isEmpty()) {
+            throw new CustomException("There are no bids on this product");
+        }
 
         Bid winningBid = biddingList.get(0);
         User winner = winningBid.getBidder();

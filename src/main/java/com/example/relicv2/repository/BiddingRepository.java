@@ -11,6 +11,7 @@ import java.util.Optional;
 
 @Repository
 public interface BiddingRepository extends JpaRepository<Bid, Long> {
+    boolean existsByProductId(Long productId);
     List<Bid> findBidsByProductIdOrderByBidAmountDesc(Long productId);
     Bid findByProductIdAndIsWinningBidTrue(Long productId);
     Optional<Bid> findByProductIdAndBidderId(Long productId, Long bidderId);

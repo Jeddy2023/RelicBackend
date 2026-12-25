@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class OrderController {
     private OrderService orderService;
 
     @GetMapping("/user")
+    @PreAuthorize("#userId == null or hasRole('ADMIN') or @access.isSelf(#userId)")
     public ResponseEntity<Page<OrderUserDto>> getUserOrders(
             @RequestParam(value = "status", required = false) OrderStatus status,
             @RequestParam(value = "minTotalPrice", required = false) Double minTotalPrice,

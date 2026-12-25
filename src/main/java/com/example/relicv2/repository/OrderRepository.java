@@ -11,6 +11,8 @@ import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
+    boolean existsByVendorIdAndCustomerId(Long vendorId, Long customerId);
+
     @Query("SELECT COUNT(o) FROM Order o WHERE o.createdAt BETWEEN :startDate AND :endDate")
     long countOrdersInDateRange(Date startDate, Date endDate);
 
